@@ -1,0 +1,7 @@
+OLLAMA_MODEL = "llama3.2:3b"
+
+OLLAMA_HOST = "http://localhost:11434"
+
+SUMMARY_MAX_WORDS = 150
+
+TITLE_MAX_WORDS = 12
