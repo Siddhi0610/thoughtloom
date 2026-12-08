@@ -1,7 +1,7 @@
 import ollama
-from .config import OLLAMA_MODEL, OLLAMA_HOST
+from .config import OLLAMA_MODEL, OLLAMA_HOST, OLLAMA_TIMEOUT
 
-client = ollama.Client(host=OLLAMA_HOST)
+client = ollama.Client(host=OLLAMA_HOST, timeout=OLLAMA_TIMEOUT)
 
 def generate_response(prompt: str, options=None) -> str:
     """
