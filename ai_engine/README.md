@@ -144,3 +144,13 @@ process_transcript(transcript)
 The FastAPI backend can call this function after receiving a transcript from the Speech-to-Text module.
 
 The generated title, summary and classification can then be stored in PostgreSQL and displayed through the React frontend.
+
+## Contributors
+
+| Contributor                              | Contribution                                                                                                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [@samrnsss](https://github.com/samrnsss) | AI Engine development — Ollama integration, summary generation, title generation, transcript classification, AI pipeline implementation, and testing. |
+
+---
+
+**Thoughtloom** — Transforming conversations into organized, meaningful knowledge.
