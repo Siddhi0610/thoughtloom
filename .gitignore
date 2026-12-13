@@ -1,8 +1,18 @@
-
+# Python cache
 __pycache__/
 *.py[cod]
+
+# Virtual environments
 venv/
 .venv/
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# Audio files
 *.wav
 *.mp3
 *.m4a
