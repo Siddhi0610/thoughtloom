@@ -17,3 +17,8 @@ venv/
 *.mp3
 *.m4a
 *.flac
+*.pyc
+
+recording.wav
+/uploads 
+recording.wav

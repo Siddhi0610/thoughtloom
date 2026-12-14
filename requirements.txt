@@ -1,0 +1,15 @@
+# ML module
+faster-whisper
+sounddevice
+scipy
+numpy
+av
+
+# AI Engine 
+ollama==0.6.4
+python-dotenv==1.2.4
+
+# Backend 
+fastapi
+uvicorn[standard]
+python-multipart

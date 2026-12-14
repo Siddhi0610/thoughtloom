@@ -6,6 +6,7 @@ import MyBucketsPage from './pages/MyBucketsPage';
 import BucketDetailPage from './pages/BucketDetailPage';
 import { initialBuckets, sampleNotes } from './data/mockData';
 
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('capture');
   const [buckets, setBuckets] = useState(initialBuckets);
