@@ -1,4 +1,4 @@
-from ollama_client import generate_response
+from ai_engine.ollama_client import generate_response
 
 prompt = """
 Explain what Artificial Intelligence is 

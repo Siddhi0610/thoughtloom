@@ -1,4 +1,3 @@
-
 from faster_whisper import WhisperModel
 
 print("Loading...")

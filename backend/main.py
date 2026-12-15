@@ -3,8 +3,11 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
+
+from ml.transcription import transcribe_audio
 from fastapi.middleware.cors import CORSMiddleware
+from ai_engine.ai_pipeline import process_transcript
 
 
 app = FastAPI(title="Thought Loom Backend API")
@@ -29,9 +32,49 @@ thoughts: dict[str, dict[str, Any]] = {}
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
+def run_transcription(thought_id: str) -> None:
+    """Runs in the background after the upload response is sent."""
+    thought = thoughts.get(thought_id)
+    if thought is None:
+        return
+
+    # Step A: speech to text
+    thought["status"] = "transcribing"
+    try:
+        result = transcribe_audio(thought["audio_path"])
+    except Exception as exc:
+        thought["status"] = "failed"
+        thought["error"] = f"Transcription error: {exc}"
+        return
+
+    if not result["text"]:
+        thought["status"] = "failed"
+        thought["error"] = "No speech was detected."
+        return
+
+    thought["transcript"] = result["text"]
+    thought["language"] = result["language"]
+    thought["duration"] = result["duration"]
+
+    # Step B: AI title, summary, category
+    thought["status"] = "analyzing"
+    try:
+        ai = process_transcript(result["text"])
+        thought["title"] = ai.get("title")
+        thought["summary"] = ai.get("summary")
+        thought["classification"] = ai.get("classification")
+        thought["status"] = "done"
+    except Exception as exc:
+        # The transcript is still valid, so don't lose it
+        thought["status"] = "ai_failed"
+        thought["error"] = f"AI error: {exc}"
+
 
 @app.post("/upload", status_code=202)
-async def upload_audio(file: UploadFile = File(...)) -> dict[str, Any]:
+async def upload_audio(
+    background_tasks: BackgroundTasks,
+    file: UploadFile = File(...),
+ ) -> dict[str, Any]:
     if not file.filename:
         raise HTTPException(status_code=400, detail="A filename is required.")
 
@@ -78,14 +121,17 @@ async def upload_audio(file: UploadFile = File(...)) -> dict[str, Any]:
         "audio_path": str(saved_path),
         "status": "uploaded",
         "transcript": None,
+        "title": None,
         "summary": None,
+        "classification": None,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
     thoughts[thought_id] = thought
 
-    # TODO: Connect this upload to Siddhi's transcription component.
     # TODO: Save this record through Aashutosh's database integration.
+
+    background_tasks.add_task(run_transcription, thought_id)
 
     return thought
 
