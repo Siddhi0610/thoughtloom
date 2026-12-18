@@ -11,8 +11,7 @@ def summary_prompt(transcript: str) -> str:
     - Preserve important facts and details.
     - Use simple and clear language.
     - Organize the summary into bullet points.
-    - Do not add information that is not present
-      in the transcript.
+    - Do not add information that is not present in the transcript.
     - Keep the summary concise.
 
     Transcript:
@@ -101,3 +100,54 @@ def classification_prompt(transcript: str) -> str:
     TRANSCRIPT:
     {transcript}
     """
+def bucket_recommendation_prompt(transcript, existing_buckets=None):
+
+    existing_buckets = existing_buckets or []
+
+    buckets = ", ".join(existing_buckets) if existing_buckets else "None"
+
+    return f"""
+You are an intelligent bucket recommendation assistant
+for a personal thought organization application.
+
+Predefined categories:
+Education, Technology, Work, Personal, Finance, Health, Other.
+
+User's existing custom buckets:
+{buckets}
+
+User's thought:
+{transcript}
+
+YOUR TASK:
+Recommend the most suitable bucket for this thought.
+
+STRICT RULES:
+
+1. Never recommend any of the seven predefined categories.
+
+2. FIRST check whether the thought belongs to an existing custom bucket.
+
+3. If an existing bucket is semantically relevant, you MUST reuse its EXACT name.
+
+4. Never create a synonym or alternative name for an existing relevant bucket.
+    Example:
+    Existing bucket: Recipes
+    Thought: I want to save a pasta recipe.
+    Correct recommendation: Recipes
+    Incorrect recommendation: Cookbook or Food Recipes.
+
+5. Only recommend a new bucket if NONE of the existing custom buckets are relevant.
+
+6. Keep new bucket names short (1-3 words).
+
+7. Avoid vague names such as Miscellaneous.
+
+Return ONLY valid JSON:
+
+{{
+    "recommended_bucket": "Recipes",
+    "description": "Saved recipes and cooking ideas",
+    "reason": "The thought contains a recipe."
+}}
+"""
